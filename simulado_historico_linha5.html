@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Simulado Histórico Linha 5-Lilás</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f3f7;
+            color: #333;
+            padding: 15px;
+            padding-bottom: 40px;
+        }
+        header {
+            background-color: #7a2d80;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .quiz-container {
+            max-width: 100%;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 5px solid #7a2d80;
+        }
+        .q-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .option-btn:active {
+            background-color: #e9ecef;
+        }
+        .option-btn.selected {
+            background-color: #f1e4f2;
+            border-color: #7a2d80;
+            font-weight: 500;
+        }
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+        }
+        .wrong {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #eef2f7;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            line-height: 1.3;
+            display: none;
+            color: #495057;
+            border-left: 3px solid #007bff;
+        }
+        .submit-btn {
+            background-color: #7a2d80;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 10px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .submit-btn:active {
+            background-color: #5f2263;
+        }
+        #result-card {
+            display: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #7a2d80;
+        }
+        #result-card h2 {
+            color: #7a2d80;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        #result-card p {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        .score-badge {
+            display: inline-block;
+            background: #7a2d80;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            height: 6px;
+            background-color: #ddd;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #7a2d80;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <header>
+        <h1>Histórico &amp; Frotas • Linha 5-Lilás</h1>
+        <p>Simulado Técnico Exclusivo - 50 Questões</p>
+    </header>
+
+    <div class="quiz-container">
+        <div id="result-card">
+            <h2>Resultado do Simulado</h2>
+            <div class="score-badge" id="score-text">0 / 50</div>
+            <p id="feedback-text">Analisando seu desempenho...</p>
+            <p style="font-size:0.85rem; color:#666;">Role para baixo para conferir o gabarito comentado de cada questão.</p>
+        </div>
+
+        <form id="quiz-form" onsubmit="event.preventDefault();">
+            <div id="questions-pool"></div>
+            <button type="button" class="submit-btn" id="btn-finalizar" onclick="finalizarQuiz()">Finalizar e Ver Respostas</button>
+        </form>
+    </div>
+
+    <script>
+        const questionsData = [{"id": 1, "q": "Em qual década iniciou-se o projeto e construção do primeiro trecho da Linha 5-Lilás (antiga Linha G)?", "o": ["Década de 1970", "Década de 1980", "Década de 1990", "Anos 2010"], "a": 2, "e": "O projeto e a construção do primeiro trecho da Linha 5 começaram no final da década de 1990, idealizados originalmente pela CPTM."}, {"id": 2, "q": "Qual empresa estatal foi a responsável inicial pela idealização e início das obras da Linha 5-Lilás?", "o": ["Metrô de São Paulo", "CPTM", "EMTU", "DERSA"], "a": 1, "e": "A linha foi originalmente projetada e iniciada pela CPTM sob a denominação de 'Linha G' antes de ser transferida ao Metrô."}, {"id": 3, "q": "Qual era a denominação original do projeto da Linha 5-Lilás pela CPTM?", "o": ["Linha E", "Linha F", "Linha G", "Linha H"], "a": 2, "e": "A atual Linha 5-Lilás foi concebida na CPTM como Linha G."}, {"id": 4, "q": "Em que data exata ocorreu a inauguração do trecho inicial (Capão Redondo - Largo Treze)?", "o": ["20 de outubro de 2002", "15 de novembro de 2000", "10 de março de 2004", "05 de agosto de 2001"], "a": 0, "e": "O trecho inicial da Linha 5-Lilás foi oficialmente inaugurado em 20 de outubro de 2002."}, {"id": 5, "q": "Quais foram as estações terminais inauguradas na primeira fase da Linha 5 em outubro de 2002?", "o": ["Largo Treze e Adolfo Pinheiro", "Capão Redondo e Largo Treze", "Giovanni Gronchi e Santo Amaro", "Capão Redondo e Adolfo Pinheiro"], "a": 1, "e": "A primeira fase ligava a estação Capão Redondo até a estação Largo Treze, no coração de Santo Amaro."}, {"id": 6, "q": "Qual frota de trens operou de forma exclusiva na inauguração da linha em 2002?", "o": ["Frota P", "Frota F", "Frota G", "Frota E"], "a": 1, "e": "A Frota F (fabricada pela Alstom) foi a frota inaugural da Linha 5-Lilás em 2002."}, {"id": 7, "q": "Quem foi a fabricante dos trens originais da Frota F da Linha 5?", "o": ["CAF", "Siemens", "Alstom", "Bombardier"], "a": 2, "e": "A fabricante Alstom foi a responsável pela produção dos trens da Frota F."}, {"id": 8, "q": "Após a inauguração em 2002, qual companhia assumiu a operação comercial imediata da Linha 5?", "o": ["CPTM", "ViaMobilidade", "Companhia do Metropolitano de São Paulo (Metrô SP)", "ViaQuatro"], "a": 2, "e": "Logo após a conclusão do trecho pela CPTM, a linha foi repassada para a operação do Metrô SP."}, {"id": 9, "q": "Durante o período de expansão (2010-2018), em direção a qual região da cidade a linha avançou a partir de Largo Treze?", "o": ["Zona Oeste", "Centro-Sul (direção Leste)", "Extremo Sul (Parelheiros)", "Zona Norte"], "a": 1, "e": "As obras de expansão seguiram do Largo Treze em direção ao centro-sul (eixo leste), buscando conexões com a malha central do Metrô."}, {"id": 10, "q": "Quantos novos trens da Frota P foram adquiridos pelo Metrô de São Paulo para suprir a expansão da Linha 5?", "o": ["16 trens", "26 trens", "36 trens", "46 trens"], "a": 1, "e": "O Metrô de São Paulo realizou a compra de 26 novos trens para compor a Frota P."}, {"id": 11, "q": "Quem é a fabricante responsável pelo projeto e montagem dos trens da Frota P?", "o": ["Alstom", "Siemens", "CAF", "Hyundai Rotem"], "a": 2, "e": "A fabricante espanhola CAF foi a responsável pela fabricação da Frota P."}, {"id": 12, "q": "Em qual ano o primeiro trem da Frota P iniciou oficialmente sua operação comercial com passageiros?", "o": ["2012", "2014", "2016", "2018"], "a": 2, "e": "O primeiro trem da Frota P iniciou sua operação comercial no ano de 2016."}, {"id": 13, "q": "Qual tecnologia de sinalização de última geração foi implantada na Linha 5 para permitir intervalos menores entre os trens?", "o": ["ATC (Automatic Train Control)", "ATS (Automatic Train Supervision)", "CBTC (Communication Based Train Control)", "ERTMS"], "a": 2, "e": "O sistema foi modernizado para o CBTC, permitindo uma circulação com intervalos reduzidos e maior precisão."}, {"id": 14, "q": "Em qual mês e ano a concessionária privada ViaMobilidade assumiu oficialmente a concessão da Linha 5-Lilás?", "o": ["Janeiro de 2017", "Agosto de 2018", "Março de 2019", "Dezembro de 2020"], "a": 1, "e": "A ViaMobilidade assumiu formalmente a gestão, operação e manutenção da linha em agosto de 2018."}, {"id": 15, "q": "Por quantos anos está estabelecido o contrato de concessão da Linha 5-Lilás à iniciativa privada (ViaMobilidade)?", "o": ["15 anos", "20 anos", "30 anos", "40 anos"], "a": 2, "e": "O contrato firmado com a concessionária ViaMobilidade tem validade por um período de 30 anos."}, {"id": 16, "q": "O período de consolidação e entrega das grandes estações subterrâneas profundas do eixo principal deu-se principalmente entre quais anos?", "o": ["2002 e 2005", "2008 e 2012", "2017 e 2019", "2021 e 2024"], "a": 2, "e": "As grandes e profundas estações de integração foram majoritariamente entregues entre 2017 e 2019."}, {"id": 17, "q": "Com qual linha do sistema metroviário a Linha 5-Lilás faz integração direta na estação Santa Cruz?", "o": ["Linha 2-Verde", "Linha 1-Azul", "Linha 3-Vermelha", "Linha 4-Amarela"], "a": 1, "e": "A integração na estação Santa Cruz conecta os passageiros da Linha 5 à Linha 1-Azul."}, {"id": 18, "q": "Com qual linha do sistema metroviário a Linha 5-Lilás faz integração direta na estação Chácara Klabin?", "o": ["Linha 1-Azul", "Linha 2-Verde", "Linha 4-Amarela", "Linha 15-Prata"], "a": 1, "e": "Na estação Chácara Klabin ocorre a importante e movimentada integração com a Linha 2-Verde."}, {"id": 19, "q": "Atualmente, qual é a extensão total aproximada em quilômetros da Linha 5-Lilás em operação?", "o": ["8,4 km", "14,2 km", "20,1 km", "25,8 km"], "a": 2, "e": "A Linha 5-Lilás possui uma extensão operacional consolidada de aproximadamente 20,1 quilômetros."}, {"id": 20, "q": "Quantas estações comerciais operativas compõem a Linha 5-Lilás de Capão Redondo a Chácara Klabin?", "o": ["6 estações", "12 estações", "17 estações", "22 estações"], "a": 2, "e": "A linha conta hoje com um total de 17 estações comerciais ativas."}, {"id": 21, "q": "Qual foi a primeira estação subterrânea de extensão da Linha 5 entregue após a estação Largo Treze, em 2014?", "o": ["Moema", "Brooklin", "Adolfo Pinheiro", "Alto da Boa Vista"], "a": 2, "e": "A estação Adolfo Pinheiro foi aberta no início de 2014, marcando o primeiro passo além de Largo Treze."}, {"id": 22, "q": "Qual pátio de manutenção e estacionamento foi construído junto à fase inaugural para atender à Linha 5?", "o": ["Pátio Jabaquara", "Pátio Capão Redondo", "Pátio Guido Caloi", "Pátio Tamanduateí"], "a": 1, "e": "O Pátio Capão Redondo foi inaugurado junto com o primeiro trecho para dar suporte aos trens."}, {"id": 23, "q": "Qual é o nome do segundo e mais novo pátio de manutenção construído para expandir a capacidade de estacionamento da Frota P?", "o": ["Pátio Guido Caloi", "Pátio Belém", "Pátio Itaquera", "Pátio Oratório"], "a": 0, "e": "O Pátio Guido Caloi foi implantado estrategicamente próximo à Marginal Pinheiros para suportar os novos trens da Frota P."}, {"id": 24, "q": "Historicamente, qual o país de origem corporativa da CAF, responsável pelos trens da Frota P?", "o": ["França", "Alemanha", "Espanha", "Coreia do Sul"], "a": 2, "e": "A CAF (Construcciones y Auxiliar de Ferrocarriles) tem origem na Espanha."}, {"id": 25, "q": "Sob a atual administração da ViaMobilidade, quais frotas de trens rodam ou são subordinadas à operação da Linha 5?", "o": ["Apenas Frota A", "Frotas F e P", "Frotas E e G", "Apenas Frota H"], "a": 1, "e": "Tanto os trens da histórica Frota F quanto os modernos da Frota P pertencem ao escopo operacional da linha."}, {"id": 26, "q": "Em termos de bitola de via ferroviária, qual é o padrão adotado no projeto histórico da Linha 5-Lilás?", "o": ["Bitola Métrica (1000mm)", "Bitola Larga Internacional (1435mm)", "Bitola Brasileira (1600mm)", "Monotrilho"], "a": 1, "e": "Diferente das linhas pioneiras do Metrô (1, 2 e 3), a Linha 5 foi projetada na bitola internacional de 1435 mm."}, {"id": 27, "q": "Qual o tipo de alimentação elétrica aérea externa adotada historicamente em toda a Linha 5-Lilás para os trens?", "o": ["Terceiro Trilho", "Quarto Trilho", "Catenária Retificada (Pantógrafo)", "Indução magnética"], "a": 2, "e": "Os trens da Linha 5 (Frotas F e P) captam energia por meio de pantógrafo ligado à rede aérea (catenária)."}, {"id": 28, "q": "Em que ano a licitação internacional para a compra da Frota P foi lançada pelo Governo do Estado?", "o": ["2002", "2005", "2010", "2015"], "a": 2, "e": "A licitação e aquisição dos novos trens da Frota P se deu por volta de 2010, acompanhando o início da grande expansão."}, {"id": 29, "q": "Onde foram montadas e finalizadas as unidades da Frota P da CAF destinadas à Linha 5?", "o": ["Na fábrica da CAF em Hortolândia - SP", "Importadas diretamente de Madrid", "Montadas na Coreia do Sul", "Produzidas em Minas Gerais"], "a": 0, "e": "Os trens da Frota P foram produzidos e montados na unidade industrial da CAF no Brasil, em Hortolândia-SP."}, {"id": 30, "q": "Em qual estação da Linha 5-Lilás existe a conexão física com a Linha 9-Esmeralda de trens metropolitanos?", "o": ["Largo Treze", "Santo Amaro", "Chácara Klabin", "Santa Cruz"], "a": 1, "e": "A famosa estação de integração sobre o Rio Pinheiros é Santo Amaro, ligando o Metrô à Linha 9-Esmeralda."}, {"id": 31, "q": "Como a Linha 5 era originalmente classificada pela Secretaria de Transportes Metropolitanos antes do repasse ao Metrô?", "o": ["Linha Leste-Oeste", "Eixo Sudeste-Centro", "Linha G da CPTM", "Ramal Moema"], "a": 2, "e": "A Linha era de responsabilidade da CPTM, figurando nos mapas de planejamento como Linha G."}, {"id": 32, "q": "Qual foi a importância do ano de 2018 para o gerenciamento da Frota P?", "o": ["Início dos testes de tração", "Subordinação e repasse dos trens para o controle total da ViaMobilidade", "Retirada de circulação", "Troca total de motores"], "a": 1, "e": "Em 2018, com a concessão, a Frota P passou a ser gerida de forma privada pela concessionária ViaMobilidade."}, {"id": 33, "q": "Historicamente, qual é o número total de carros (vagões) que compõem cada composição padrão da Frota P?", "o": ["4 carros", "6 carros", "8 carros", "10 carros"], "a": 1, "e": "Cada trem da Frota P opera com uma formação fixa de 6 carros."}, {"id": 34, "q": "Em termos cronológicos, qual a principal diferença de idade operacional de projeto entre as frotas F e P?", "o": ["A Frota F é cerca de 14 anos mais velha que o início da Frota P", "A Frota P foi feita antes da Frota F", "Ambas foram criadas no mesmo ano", "A Frota F é de 2018 e a P de 2002"], "a": 0, "e": "A Frota F entrou em operação em 2002, enquanto a Frota P iniciou serviço comercial regular em 2016 (14 anos de diferença)."}, {"id": 35, "q": "Que tipo de portas de plataforma foram instaladas sistematicamente nas estações da expansão da Linha 5 ao longo dos anos 2010?", "o": ["Nenhum tipo de barreira", "Portas de Plataforma de vidro de altura total/média integradas à sinalização", "Grades pantográficas de ferro", "Portas acionadas manualmente pelos passageiros"], "a": 1, "e": "As estações novas receberam modernas portas de plataforma automáticas sincronizadas eletronicamente com os trens."}, {"id": 36, "q": "Qual das seguintes alternativas representa um marco histórico da Linha 5-Lilás?", "o": ["Ser a primeira linha totalmente privada desde o projeto básico", "Transição da gestão pública do Metrô SP para a gestão privada da ViaMobilidade em 2018", "Ser alimentada por terceiro trilho subterrâneo", "Ter sido desativada em 2015"], "a": 1, "e": "A mudança de governança em 2018 para o consórcio privado marcou a transição operacional pioneira da linha."}, {"id": 37, "q": "Qual era a velocidade máxima comercial projetada historicamente para os trens da Frota P?", "o": ["60 km/h", "80 km/h", "100 km/h", "120 km/h"], "a": 1, "e": "Os trens da Frota P possuem velocidade máxima operacional parametrizada em 80 km/h."}, {"id": 38, "q": "Em meados de 2017, um grande lote de estações da expansão foi inaugurado consecutivamente. Quais foram as primeiras?", "o": ["Alto da Boa Vista, Borba Gato e Brooklin", "Moema e Eucaliptos", "Hospital São Paulo e Santa Cruz", "Adolfo Pinheiro apenas"], "a": 0, "e": "Em setembro de 2017, foram entregues em conjunto as estações Alto da Boa Vista, Borba Gato e Brooklin."}, {"id": 39, "q": "Qual destas estações históricas faz parte do trecho elevado em viaduto inaugurado em 2002?", "o": ["Santa Cruz", "Vila das Belezas", "Moema", "Chácara Klabin"], "a": 1, "e": "Vila das Belezas, assim como Capão Redondo e Campo Limpo, pertencem ao trecho inicial de superfície e viaduto."}, {"id": 40, "q": "Antes do sistema CBTC funcionar definitivamente com a Frota P e F, qual era o nível de automação provisório do trecho inicial?", "o": ["Operação manual sem rádio", "ATC convencional", "Sinalização visual por placas", "Nenhum sistema instalado"], "a": 1, "e": "O trecho original operou inicialmente com sinalização ATC antes de migrar por completo para o CBTC."}, {"id": 41, "q": "Em qual ano as estações de integração final (Santa Cruz e Chácara Klabin) foram entregues para conectar a rede?", "o": ["2010", "2014", "2018", "2022"], "a": 2, "e": "As integrações fundamentais com as linhas 1 e 2 foram disponibilizadas no segundo semestre de 2018."}, {"id": 42, "q": "Por que a Frota P ficou guardada temporariamente antes de 2016?", "o": ["Porque apresentou falha mecânica irreparável", "Devido ao atraso nas obras civis de expansão e na instalação do sistema CBTC", "Porque foram devolvidas para a Espanha", "Por falta de energia elétrica nas subestações"], "a": 1, "e": "Os trens da Frota P foram entregues pela fabricante antes que o trecho de expansão e o sistema de sinalização estivessem prontos."}, {"id": 43, "q": "A numeração sequencial das composições da Frota P nos registros do sistema metroviário é identificada por qual intervalo de prefixos?", "o": ["501 a 526", "P501 a P526", "Trens 10 a 36", "F01 a F26"], "a": 1, "e": "Os trens da Frota P são catalogados com a letra inicial da frota (P501 até P526)."}, {"id": 44, "q": "Historicamente, qual é o método construtivo que marca as estações profundas como Hospital São Paulo e Santa Cruz na expansão da Linha 5?", "o": ["Vala a Céu Aberto (VCA) e NATM (Túnel Mineiro)", "Superfície simples", "Apenas viadutos metálicos", "Estruturas flutuantes"], "a": 0, "e": "As obras utilizaram grandes poços circulares em VCA conjugados com escavação em túnel pelo método NATM."}, {"id": 45, "q": "A Linha 5-Lilás cruza por baixo de importantes avenidas da Zona Sul de SP. Qual avenida histórica marca o eixo de Santo Amaro na primeira fase?", "o": ["Avenida Paulista", "Avenida Adolfo Pinheiro / Alameda Santo Amaro", "Avenida Rebouças", "Radial Leste"], "a": 1, "e": "A linha corre sob os eixos da Avenida Adolfo Pinheiro e Largo Treze no centro de Santo Amaro."}, {"id": 46, "q": "A Frota F possui quantos trens no lote original que iniciou a história da linha?", "o": ["8 trens", "12 trens", "26 trens", "30 trens"], "a": 0, "e": "A Frota F conta historicamente com um lote original de 8 trens."}, {"id": 47, "q": "Em relação ao salão de passageiros, qual inovação de conforto histórico a Frota P trouxe em comparação com o projeto original de 2002 da Frota F?", "o": ["Ar-condicionado nativo de fábrica e salão totalmente contínuo (passagem livre)", "Bancos de madeira", "Janelas totalmente abertas sem vidro", "Ausência de mapas eletrônicos"], "a": 0, "e": "A Frota P trouxe ar-condicionado de fábrica e gangway (passagem livre entre carros), indisponíveis originalmente na Frota F de 2002."}, {"id": 48, "q": "Qual empresa do Grupo CCR compõe a marca controladora da ViaMobilidade Linha 5?", "o": ["Grupo CCR e RuasInvest", "Metrô de SP", "Companhia do Metropolitano", "Governo Federal"], "a": 0, "e": "A concessionária ViaMobilidade é formada pela união do Grupo CCR com a RuasInvest."}, {"id": 49, "q": "A Linha 5-Lilás conecta duas grandes fatias de IDH da cidade de São Paulo, estendendo-se do populoso extremo sul até:", "o": ["O Centro Histórico (Sé)", "O miolo corporativo e residencial de alto fluxo da Zona Centro-Sul", "A Zona Leste profunda", "O Município de Guarulhos"], "a": 1, "e": "A grande missão histórica da expansão foi interligar o Extremo Sul à malha central corporativa e de saúde da Zona Centro-Sul."}, {"id": 50, "q": "Qual o principal órgão público estadual responsável por fiscalizar o contrato de 30 anos da concessão da Linha 5 e seus trens?", "o": ["ARTESP", "SPTrans", "Secretaria de Transportes Metropolitanos (STM)", "ANTT"], "a": 2, "e": "A Secretaria de Transportes Metropolitanos (STM) gerencia e fiscaliza as linhas concedidas de transporte metroferroviário de SP."}];
+
+        const userAnswers = {};
+
+        function renderQuestions() {
+            const pool = document.getElementById('questions-pool');
+            pool.innerHTML = '';
+            
+            questionsData.forEach((q, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${q.id}`;
+                
+                const qText = document.createElement('div');
+                qText.className = 'q-text';
+                qText.innerText = (qIdx + 1) + '. ' + q.q;
+                card.appendChild(qText);
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                q.o.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'option-btn opt-' + q.id;
+                    btn.id = 'opt-' + q.id + '-' + oIdx;
+                    btn.innerText = opt;
+                    btn.onclick = () => selectOption(q.id, oIdx);
+                    optionsDiv.appendChild(btn);
+                });
+                
+                card.appendChild(optionsDiv);
+                
+                const exp = document.createElement('div');
+                exp.className = 'explanation';
+                exp.id = 'exp-' + q.id;
+                exp.innerText = 'Justificativa: ' + q.e;
+                card.appendChild(exp);
+                
+                pool.appendChild(card);
+            });
+        }
+
+        function selectOption(qId, oIdx) {
+            if (document.getElementById('result-card').style.display === 'block') return;
+
+            const btns = document.querySelectorAll('.opt-' + qId);
+            btns.forEach(b => b.classList.remove('selected'));
+            
+            document.getElementById('opt-' + qId + '-' + oIdx).classList.add('selected');
+            
+            userAnswers[qId] = oIdx;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percent = (answeredCount / questionsData.length) * 100;
+            document.getElementById('progress').style.width = percent + '%';
+        }
+
+        function finalizarQuiz() {
+            let score = 0;
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < questionsData.length) {
+                if (!confirm('Você respondeu ' + answeredCount + ' de ' + questionsData.length + ' questões. Deseja finalizar assim mesmo?')) {
+                    return;
+                }
+            }
+            
+            questionsData.forEach(q => {
+                const correctIdx = q.a;
+                const userIdx = userAnswers[q.id];
+                
+                document.getElementById('exp-' + q.id).style.display = 'block';
+                document.getElementById('opt-' + q.id + '-' + correctIdx).classList.add('correct');
+                
+                if (userIdx !== undefined) {
+                    if (userIdx === correctIdx) {
+                        score++;
+                    } else {
+                        document.getElementById('opt-' + q.id + '-' + userIdx).classList.add('wrong');
+                    }
+                }
+            });
+            
+            const resultCard = document.getElementById('result-card');
+            resultCard.style.display = 'block';
+            
+            document.getElementById('score-text').innerText = score + ' / ' + questionsData.length;
+            
+            let feedback = "";
+            const perf = score / questionsData.length;
+            if (perf >= 0.9) feedback = "Excelente! Você domina completamente o histórico e evolução da Linha 5-Lilás! 🏆";
+            else if (perf >= 0.7) feedback = "Muito bom! Ótimo conhecimento sobre os marcos temporais e frotas da linha. 🚇";
+            else if (perf >= 0.5) feedback = "Bom desempenho! Vale uma revisão rápida nos detalhes e datas específicas. 📑";
+            else feedback = "Recomenda-se reler o manual e o resumo histórico para fixar as datas importantes. 🛠️";
+            
+            document.getElementById('feedback-text').innerText = feedback;
+            
+            const btnFinalizar = document.getElementById('btn-finalizar');
+            btnFinalizar.disabled = true;
+            btnFinalizar.style.backgroundColor = '#ccc';
+            btnFinalizar.innerText = "Simulado Finalizado e Corrigido";
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        renderQuestions();
+    </script>
+</body>
+</html>
